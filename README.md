@@ -1,8 +1,22 @@
-# Neon Strategy Desk
+[中文](README.md) · [English](README.en.md)
 
-本地量化研究台。七个智能体各自提出交易规则，同一套回测计入手续费和滑点，七道稳健性关卡全部通过，结果才交给人看。
+# Neon Strategy Desk + Gemini 4 Neon
 
-**这是研究工具，不是投资建议，不会自动下单，也不承诺收益。** 仓库里没有实盘业绩。演示行情是程序生成的合成数据，看板上的每一个数字都来自你本机这一次跑出来的回测，换一个种子就会变。通过关卡也不等于将来能赚钱。
+七个研究智能体并行提出规则，同一套回测计入手续费和滑点，只有七道关卡全部通过的策略才会交到你手上。模型可以是 Gemini 4 Neon，也可以是 GPT、Claude、Llama，或任何兼容 OpenAI 接口的服务。
+
+没有密钥也能先跑完一轮。仓库自带的行情是合成数据，看板上的数字只属于你本机这一次运行，并且标着「演示」。这是本地量化研究工具，不是投资建议，不会自动下单，也不承诺收益。
+
+[![CI](https://github.com/Allencake/neon-strategy-desk/actions/workflows/ci.yml/badge.svg)](https://github.com/Allencake/neon-strategy-desk/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-355c7d)](https://www.python.org/downloads/)
+[![MIT](https://img.shields.io/badge/license-MIT-2f6f4e)](LICENSE)
+[![Gemini](https://img.shields.io/badge/model-Gemini-8a5a28)](docs/zh/how-it-works.md)
+[![GPT](https://img.shields.io/badge/model-GPT-8a5a28)](docs/zh/how-it-works.md)
+[![Claude](https://img.shields.io/badge/model-Claude-8a5a28)](docs/zh/how-it-works.md)
+[![Llama](https://img.shields.io/badge/model-Llama-8a5a28)](docs/zh/how-it-works.md)
+
+![Neon Strategy Desk 演示看板](docs/images/desk-desktop.png)
+
+上面这张是本仓库自己的看板，跑完一轮内置演示之后截的。行情是合成的，图上的数字不是实盘业绩。还没跑过研究时页面是空的，见 [空看板](docs/images/desk-empty.png)；窄屏见 [手机宽度](docs/images/desk-mobile.png)。
 
 ## 这是什么
 
@@ -45,11 +59,13 @@ pytest
 
 ## 跑一轮演示
 
-不需要模型密钥，也不会访问网络。
+不需要模型密钥，也不会访问网络。装好依赖之后：
 
 ```bash
 python -m neon_desk run --demo
 ```
+
+还没建虚拟环境时，可以用 `bash scripts/demo.sh`。它会创建 `.venv`、安装本仓库，再跑同一轮演示。加上 `--serve` 会在写完结果后把看板留在前台。
 
 默认种子是 7。七个智能体默认用最多 7 个进程同时跑（`--jobs 7`）。想改成单进程、方便对照日志时：
 
@@ -121,11 +137,19 @@ python -m neon_desk run --demo --model
 
 表头至少两列：`date`, `close`。日期用 `YYYY-MM-DD`。可以附带 `open,high,low,volume`，当前回测不用它们。至少 252 根，按日期排序，不要有重复日期。
 
+仓库里有一份现成的合成样本，260 根，只有日期和收盘价：
+
+```bash
+python -m neon_desk run --csv examples/sample_bars.csv --symbol SAMPLE
+```
+
+也可以换成你自己的文件：
+
 ```bash
 python -m neon_desk run --csv path/to/bars.csv --symbol SAMPLE
 ```
 
-这仍然只是研究回测。看板会标成「本地研究」，而不是「演示」，但也不会把它说成实盘业绩。能不能通过关卡取决于数据，没有幸存者很常见。
+这仍然只是研究回测。看板会标成「本地研究」，而不是「演示」，但也不会把它说成实盘业绩。能不能通过关卡取决于数据，没有幸存者很常见。样本怎么来的写在 [examples/README.md](examples/README.md)。
 
 ## 七个智能体
 
@@ -175,9 +199,24 @@ pytest
 
 GitHub Actions 会在 Python 3.10 和 3.12 上跑同一套测试，覆盖回测的成交时点、费用、七道关卡、样本外不被拿来定参，以及看板会把空结果和演示结果分开。
 
+## 文档
+
+- [研究台怎么运转](docs/zh/how-it-works.md)
+- [七个智能体](docs/zh/agents.md)
+- [七道关卡](docs/zh/gates.md)
+- [局限与边界](docs/zh/limitations.md)
+
+同一套说明的英文在 [docs/en](docs/en/README.md)。完整英文首页是 [README.en.md](README.en.md)。
+
 ## 目录
 
 ```text
+docs/zh/           中文说明：研究台、智能体、关卡和边界
+docs/en/           同一套说明的英文
+docs/images/       本仓库看板的演示截图
+examples/          一份不少于 252 根的合成 CSV，中英说明
+scripts/demo.sh    创建虚拟环境、安装、跑一轮演示
+README.en.md       完整英文首页
 src/neon_desk/
   agents.py        七个智能体和进化突变
   backtest.py      次日成交、手续费、滑点
@@ -189,6 +228,7 @@ src/neon_desk/
   llm.py           可选的 OpenAI 兼容客户端
   dashboard/       本地看板
 tests/             核心逻辑测试
+.env.example       模型密钥的空模板
 ```
 
 ## 局限
@@ -196,23 +236,6 @@ tests/             核心逻辑测试
 规则族很窄，都是单标的的持仓规则，没有组合优化，没有逐笔撮合。走步检验看的是同一条固定规则在连续窗口里是否还站得住，不会在每个窗口里重新搜索参数。合成数据上的通过，只说明程序和关卡在这条人造序列上是这么算的。
 
 拿到幸存者之后，下一步应该是换数据、加长样本、把成本改成你自己的冲击成本，再决定要不要继续研究。这个程序不会替你做这个决定，更不会替你下单。
-
-## English
-
-Neon Strategy Desk is a local research tool. Seven agents propose parameterised rules. One backtest charges fees and slippage on next-bar fills. A rule is shown to a human only after it passes seven gates: enough trades, in-sample Sharpe, out-of-sample Sharpe, a drawdown cap, walk-forward stability, survival at twice the costs, and a deflated Sharpe ratio that charges for the number of trials.
-
-It is not financial advice, it does not send orders, and it does not promise profits. The built-in series are synthetic. Figures on the dashboard are the output of the run you just executed.
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
-pytest
-python -m neon_desk run --demo
-python -m neon_desk dashboard
-```
-
-Open <http://127.0.0.1:8765>. Copy `.env.example` to `.env` only if you want an OpenAI-compatible model to suggest extra parameters.
 
 ## 许可证
 
