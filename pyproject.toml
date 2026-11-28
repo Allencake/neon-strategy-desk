@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neon-strategy-desk"
+version = "0.1.0"
+description = "Local quant research desk: seven agents, a cost-aware backtest, and a seven-gate robustness filter."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Allencake" }]
+keywords = ["quant", "research", "backtest"]
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+neon-desk = "neon_desk.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Allencake/neon-strategy-desk"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+neon_desk = ["dashboard/static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
